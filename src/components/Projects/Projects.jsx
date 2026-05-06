@@ -76,22 +76,6 @@ const FEATURED_APPS = [
 
 const NEW_WEBSITES = [
   {
-    name: 'The PathShala School',
-    industry: 'Education',
-    techStack: 'React.js, CSS',
-    githubUrl: 'https://github.com/simardeepgithub-1997/thepathshalaschool.git',
-    liveUrl: 'https://thepathshalaschool.vercel.app/',
-    description: 'Complete, responsive React landing page for a public high school in Amritsar.'
-  },
-  {
-    name: 'K.M Enterprises',
-    industry: 'Industrial',
-    techStack: 'React.js, Vite, CSS',
-    githubUrl: 'https://github.com/simardeepgithub-1997/kmenterprisesamritsar',
-    liveUrl: 'https://kmenterprisesamritsar.vercel.app/',
-    description: 'Professional product and services showcase for an industrial manufacturing business.'
-  },
-  {
     name: 'Nagi Industries',
     industry: 'Industrial',
     techStack: 'React.js, Vite, CSS',
