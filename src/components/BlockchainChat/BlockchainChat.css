@@ -1,21 +1,58 @@
+.highlights-duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
 .blockchain-chat-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 20px;
   padding: 2rem;
-  max-width: 720px;
-  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+  transition: border-color var(--transition-fast), transform var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .blockchain-chat-card:hover {
-  border-color: rgba(88, 166, 255, 0.4);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  border-color: var(--accent-bright);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.38);
+}
+
+.blockchain-chat-card-cyan:hover {
+  border-color: var(--cyan);
+}
+
+.highlight-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(124, 107, 255, 0.16);
+  color: var(--accent-bright);
+  margin-bottom: 1.1rem;
+}
+
+.highlight-card-icon-cyan {
+  background: rgba(34, 211, 238, 0.14);
+  color: var(--cyan);
+}
+
+.blockchain-chat-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0 0 0.75rem;
+  color: var(--text);
 }
 
 .blockchain-chat-card p {
   color: var(--text-muted);
-  margin: 0 0 1rem;
-  line-height: 1.75;
+  margin: 0 0 0.85rem;
+  line-height: 1.72;
+  font-size: 0.94rem;
 }
 
 .blockchain-chat-card p:last-child {
@@ -23,11 +60,17 @@
 }
 
 .blockchain-chat-lead {
-  font-size: 1.05rem;
-  color: var(--text);
+  font-size: 1rem;
+  color: var(--text-secondary) !important;
 }
 
 .blockchain-chat-card strong {
-  color: var(--accent);
+  color: var(--cyan);
   font-weight: 600;
+}
+
+@media (max-width: 820px) {
+  .highlights-duo {
+    grid-template-columns: 1fr;
+  }
 }

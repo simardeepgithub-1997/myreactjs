@@ -1,0 +1,418 @@
+.spotlight-section {
+  overflow: visible;
+}
+
+.spotlight-scroll-runway {
+  position: relative;
+  min-height: 460vh;
+}
+
+.spotlight-sticky-frame {
+  position: sticky;
+  top: 5.25rem;
+}
+
+.spotlight-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 0.85fr 1.25fr;
+  gap: 2rem;
+  padding: 2.25rem;
+  border-radius: 24px;
+  background: linear-gradient(155deg, rgba(16, 22, 36, 0.92), rgba(9, 12, 22, 0.96));
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+  transition: border-color 0.6s ease;
+}
+
+.spotlight-stage::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(circle at 75% 30%, var(--spot-glow), transparent 55%);
+  pointer-events: none;
+  transition: background 0.7s ease;
+}
+
+.spotlight-watermark {
+  position: absolute;
+  bottom: -0.6rem;
+  left: -10%;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 8vw, 6.8rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: rgba(255, 255, 255, 0.035);
+  pointer-events: none;
+  user-select: none;
+}
+
+.spotlight-nav {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.spotlight-nav-item {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.95rem 1.1rem;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.spotlight-nav-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  transform: translateX(4px);
+}
+
+.spotlight-nav-item.is-active {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--spot-accent);
+  color: var(--text);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+  transform: translateX(6px);
+}
+
+.spotlight-nav-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  background: var(--spot-accent);
+  transform-origin: left center;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.spotlight-nav-item.is-active .spotlight-nav-progress {
+  opacity: 0.9;
+}
+
+.spotlight-nav-num {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--text-muted);
+  min-width: 2.1rem;
+  transition: color 0.35s ease, transform 0.35s ease;
+}
+
+.spotlight-nav-item.is-active .spotlight-nav-num {
+  color: var(--spot-accent);
+  transform: scale(1.1);
+}
+
+.spotlight-nav-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.spotlight-nav-title {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.spotlight-nav-sub {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.spotlight-showcase {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: stretch;
+  perspective: 1100px;
+}
+
+.spotlight-card {
+  width: 100%;
+  padding: 1.85rem;
+  border-radius: 20px;
+  background: rgba(7, 10, 18, 0.86);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  backdrop-filter: blur(18px);
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  overflow: hidden;
+  transition: transform 0.25s ease-out, border-color 0.5s ease, box-shadow 0.5s ease;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.4), 0 0 36px var(--spot-glow);
+}
+
+/* Clearly visible directional card-swap animations */
+.spotlight-anim-next {
+  animation: spotlightFlipNext 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.spotlight-anim-prev {
+  animation: spotlightFlipPrev 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes spotlightFlipNext {
+  0% {
+    opacity: 0;
+    transform: translateY(42px) scale(0.95) rotateX(-8deg);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotateX(0deg);
+    filter: blur(0);
+  }
+}
+
+@keyframes spotlightFlipPrev {
+  0% {
+    opacity: 0;
+    transform: translateY(-42px) scale(0.95) rotateX(8deg);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotateX(0deg);
+    filter: blur(0);
+  }
+}
+
+.spotlight-card-top {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.spotlight-ring-box {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spotlight-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.spotlight-ring-track {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.16);
+  stroke-width: 7;
+}
+
+.spotlight-ring-fill {
+  fill: none;
+  stroke: var(--spot-accent);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.75s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.5s ease;
+  filter: drop-shadow(0 0 12px var(--spot-glow));
+}
+
+.spotlight-ring-center {
+  display: flex;
+  align-items: baseline;
+  gap: 0.2rem;
+}
+
+.spotlight-ring-index {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--text);
+  animation: numPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes numPop {
+  0% { opacity: 0; transform: translateY(10px) scale(0.75); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.spotlight-ring-total {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.spotlight-body-swap {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.spotlight-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  color: var(--spot-accent);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  margin-bottom: 0.55rem;
+}
+
+.spotlight-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.6vw, 2rem);
+  font-weight: 800;
+  margin: 0 0 0.2rem;
+  letter-spacing: -0.02em;
+}
+
+.spotlight-subtitle {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+
+.spotlight-highlights {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.spotlight-highlights li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  color: var(--text-secondary);
+  font-size: 0.94rem;
+}
+
+.spotlight-check {
+  color: var(--spot-accent);
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.spotlight-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.spotlight-tech-pill {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 0.34rem 0.7rem;
+  border-radius: 8px;
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  color: var(--text);
+}
+
+.spotlight-footer {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.spotlight-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1.15rem;
+  border-radius: 999px;
+  background: var(--spot-accent);
+  color: #07090f;
+  font-weight: 700;
+  font-size: 0.88rem;
+  transition: transform var(--transition-fast), filter var(--transition-fast);
+}
+
+.spotlight-cta:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+.spotlight-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.spotlight-ctrl-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.spotlight-ctrl-btn:hover {
+  border-color: var(--spot-accent);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+@media (max-width: 900px) {
+  .spotlight-scroll-runway {
+    min-height: auto;
+  }
+
+  .spotlight-sticky-frame {
+    position: static;
+  }
+
+  .spotlight-stage {
+    grid-template-columns: 1fr;
+    padding: 1.25rem;
+  }
+
+  .spotlight-nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .spotlight-card {
+    padding: 1.25rem;
+  }
+
+  .spotlight-card-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

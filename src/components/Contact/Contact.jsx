@@ -1,31 +1,124 @@
+import { useState } from 'react';
+import { Check, Copy, FileDown, Mail, MapPin, Phone } from 'lucide-react';
+import { GitHubIcon } from '../Icons';
+import { PROFILE } from '../../data/portfolioData';
 import './Contact.css';
 
-const PHONE = '+91 8837718140';
-const EMAIL = 'simardeep1to9@gmail.com';
-const GITHUB_URL = 'https://github.com/simardeepgithub-1997';
-const LOCATION = 'Amritsar, Punjab';
-
 const Contact = () => {
+  const [copiedKey, setCopiedKey] = useState(null);
+
+  const handleCopy = async (key, value) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(key);
+      window.setTimeout(() => setCopiedKey(null), 2000);
+    } catch {
+      // Clipboard API unavailable in restricted contexts
+    }
+  };
+
   return (
-    <section className="contact section" id="contact">
-      <h2 className="section-title">Contact</h2>
-      <div className="contact-info">
-        <a href={`tel:${PHONE}`} className="contact-item">
-          <span className="contact-label">Phone</span>
-          <span className="contact-value">{PHONE}</span>
-        </a>
-        <a href={`mailto:${EMAIL}`} className="contact-item">
-          <span className="contact-label">Email</span>
-          <span className="contact-value">{EMAIL}</span>
-        </a>
-        <div className="contact-item contact-item-static">
-          <span className="contact-label">Location</span>
-          <span className="contact-value">{LOCATION}</span>
+    <section
+      className="contact section"
+      id="contact"
+      data-ambient="rgba(34, 211, 238, 0.18)"
+      data-ambient-secondary="rgba(124, 107, 255, 0.18)"
+    >
+      <div className="contact-shell" data-animate="reveal">
+        <div className="contact-header">
+          <div>
+            <div className="section-kicker">
+              <span className="section-kicker-dot" />
+              <span>Let&apos;s Connect</span>
+            </div>
+            <h2 className="section-title">
+              Ready to <span className="section-title-serif">Build</span> Together
+            </h2>
+            <p className="contact-lead">
+              Available for senior full-stack web, React Native mobile, and Web3 engineering roles
+              or end-to-end product builds.
+            </p>
+          </div>
+
+          <button type="button" className="contact-print-btn" onClick={() => window.print()}>
+            <FileDown size={16} />
+            <span>Print / Save CV as PDF</span>
+          </button>
         </div>
-        <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="contact-item">
-          <span className="contact-label">GitHub</span>
-          <span className="contact-value">simardeepgithub-1997</span>
-        </a>
+
+        <div className="contact-info">
+          <div className="contact-item">
+            <div className="contact-item-main">
+              <Mail size={18} className="contact-icon" />
+              <div>
+                <span className="contact-label">Email</span>
+                <a href={`mailto:${PROFILE.email}`} className="contact-value">
+                  {PROFILE.email}
+                </a>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="contact-copy-btn"
+              onClick={() => handleCopy('email', PROFILE.email)}
+              aria-label="Copy email address"
+            >
+              {copiedKey === 'email' ? <Check size={14} /> : <Copy size={14} />}
+              <span>{copiedKey === 'email' ? 'Copied' : 'Copy'}</span>
+            </button>
+          </div>
+
+          <div className="contact-item">
+            <div className="contact-item-main">
+              <Phone size={18} className="contact-icon" />
+              <div>
+                <span className="contact-label">Phone</span>
+                <a href={`tel:${PROFILE.phone}`} className="contact-value">
+                  {PROFILE.phone}
+                </a>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="contact-copy-btn"
+              onClick={() => handleCopy('phone', PROFILE.phone)}
+              aria-label="Copy phone number"
+            >
+              {copiedKey === 'phone' ? <Check size={14} /> : <Copy size={14} />}
+              <span>{copiedKey === 'phone' ? 'Copied' : 'Copy'}</span>
+            </button>
+          </div>
+
+          <div className="contact-item">
+            <div className="contact-item-main">
+              <MapPin size={18} className="contact-icon" />
+              <div>
+                <span className="contact-label">Location</span>
+                <span className="contact-value">{PROFILE.location}</span>
+              </div>
+            </div>
+          </div>
+
+          <a
+            href={PROFILE.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="contact-item contact-item-link"
+          >
+            <div className="contact-item-main">
+              <GitHubIcon size={18} className="contact-icon" />
+              <div>
+                <span className="contact-label">GitHub</span>
+                <span className="contact-value">{PROFILE.githubHandle}</span>
+              </div>
+            </div>
+          </a>
+        </div>
+
+        <footer className="portfolio-footer">
+          <span>© {new Date().getFullYear()} {PROFILE.name}</span>
+          <span>Full-Stack Web · React Native · Web3</span>
+        </footer>
       </div>
     </section>
   );
