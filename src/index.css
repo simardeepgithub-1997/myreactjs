@@ -42,6 +42,8 @@
 html {
   scroll-behavior: auto;
   background: var(--bg);
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -52,6 +54,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.65;
+  max-width: 100%;
   overflow-x: clip;
 }
 
@@ -116,6 +119,7 @@ button {
 .section {
   position: relative;
   z-index: 1;
+  width: 100%;
   padding: 5.5rem 1.5rem;
   max-width: 1200px;
   margin: 0 auto;
@@ -192,6 +196,19 @@ button {
   transform-origin: left center;
   transform: scaleX(0);
   background: linear-gradient(90deg, var(--accent), var(--cyan), var(--amber));
+}
+
+/* Resilient scroll reveal utility (never locks content invisible on mobile) */
+.anim-reveal-ready {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.anim-reveal-ready.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* Reveal utility fallback & reduced motion */

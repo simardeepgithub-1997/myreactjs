@@ -139,3 +139,19 @@
   font-size: 0.75rem;
   color: var(--accent-bright);
 }
+
+@media (max-width: 600px) {
+  .velocity-marquee-section {
+    padding: 2.75rem 0;
+  }
+
+  .velocity-header {
+    padding: 0 1.1rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .marquee-media-card {
+    width: 205px;
+    height: 128px;
+  }
+}

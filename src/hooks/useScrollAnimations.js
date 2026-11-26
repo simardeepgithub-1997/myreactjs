@@ -4,36 +4,91 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 /**
  * Sets up Lenis smooth scroll synchronized with GSAP ScrollTrigger,
- * scroll progress bar, ambient color shifts per section,
- * horizontal scroll-scrubbed watermarks, parallax depth layers, and kinetic reveals.
+ * resilient IntersectionObserver reveals (never stuck at opacity: 0 on mobile),
+ * scroll progress bar, ambient color shifts, horizontal watermarks, and parallax.
  */
 export function useScrollAnimations(rootRef) {
   useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return undefined;
+
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (prefersReduced || !rootRef.current) return undefined;
+    const revealEls = Array.from(root.querySelectorAll('[data-animate="reveal"]'));
+    const staggerGroups = Array.from(root.querySelectorAll('[data-animate="stagger-group"]'));
 
-    const lenis = new Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
+    if (prefersReduced) {
+      revealEls.forEach((el) => el.classList.add('is-revealed'));
+      staggerGroups.forEach((group) => {
+        group.querySelectorAll('[data-animate="stagger-item"]').forEach((item) => {
+          item.classList.add('is-revealed');
+        });
+      });
+      return undefined;
+    }
+
+    // Native IntersectionObserver ensures elements on mobile never get stuck at opacity: 0
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const target = entry.target;
+          if (target.getAttribute('data-animate') === 'stagger-group') {
+            target.querySelectorAll('[data-animate="stagger-item"]').forEach((item, idx) => {
+              item.style.transitionDelay = `${Math.min(idx * 55, 330)}ms`;
+              item.classList.add('is-revealed');
+            });
+          } else {
+            target.classList.add('is-revealed');
+          }
+          revealObserver.unobserve(target);
+        });
+      },
+      { threshold: 0.04, rootMargin: '0px 0px -16px 0px' }
+    );
+
+    revealEls.forEach((el) => {
+      el.classList.add('anim-reveal-ready');
+      revealObserver.observe(el);
     });
 
-    lenis.on('scroll', ScrollTrigger.update);
+    staggerGroups.forEach((group) => {
+      group.querySelectorAll('[data-animate="stagger-item"]').forEach((item) => {
+        item.classList.add('anim-reveal-ready');
+      });
+      revealObserver.observe(group);
+    });
 
-    const tick = (time) => {
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    const isTouchDevice =
+      typeof window !== 'undefined' &&
+      (window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 900);
+
+    let lenis = null;
+    let tick = null;
+
+    if (!isTouchDevice) {
+      lenis = new Lenis({
+        duration: 1.1,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+      });
+
+      lenis.on('scroll', ScrollTrigger.update);
+
+      tick = (time) => {
+        lenis.raf(time * 1000);
+      };
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
+    }
 
     const ctx = gsap.context(() => {
-      // Top scroll progress bar
       const progressEl = document.querySelector('.scroll-progress-bar');
       if (progressEl) {
         gsap.to(progressEl, {
@@ -48,53 +103,6 @@ export function useScrollAnimations(rootRef) {
         });
       }
 
-      // Kinetic reveal blocks
-      gsap.utils.toArray('[data-animate="reveal"]').forEach((el) => {
-        const delay = parseFloat(el.getAttribute('data-delay') || '0');
-        gsap.fromTo(
-          el,
-          { y: 34, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.8,
-            delay,
-            ease: 'power3.out',
-            clearProps: 'transform',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 86%',
-              once: true,
-            },
-          }
-        );
-      });
-
-      // Staggered card groups
-      gsap.utils.toArray('[data-animate="stagger-group"]').forEach((group) => {
-        const items = group.querySelectorAll('[data-animate="stagger-item"]');
-        if (!items.length) return;
-        gsap.fromTo(
-          items,
-          { y: 28, opacity: 0, scale: 0.97 },
-          {
-            y: 0,
-            opacity: 1,
-            scale: 1,
-            duration: 0.65,
-            stagger: 0.08,
-            ease: 'power3.out',
-            clearProps: 'transform',
-            scrollTrigger: {
-              trigger: group,
-              start: 'top 84%',
-              once: true,
-            },
-          }
-        );
-      });
-
-      // Horizontal scroll-scrubbed watermark text (like the video's giant sliding background words)
       gsap.utils.toArray('[data-marquee-scrub]').forEach((el) => {
         const dir = el.getAttribute('data-marquee-scrub') === 'right' ? 1 : -1;
         gsap.fromTo(
@@ -113,26 +121,26 @@ export function useScrollAnimations(rootRef) {
         );
       });
 
-      // Floating parallax depth layers
-      gsap.utils.toArray('[data-parallax]').forEach((el) => {
-        const speed = parseFloat(el.getAttribute('data-parallax') || '30');
-        gsap.fromTo(
-          el,
-          { y: speed },
-          {
-            y: -speed,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: el.closest('section') || el,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 0.7,
-            },
-          }
-        );
-      });
+      if (!isTouchDevice) {
+        gsap.utils.toArray('[data-parallax]').forEach((el) => {
+          const speed = parseFloat(el.getAttribute('data-parallax') || '30');
+          gsap.fromTo(
+            el,
+            { y: speed },
+            {
+              y: -speed,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: el.closest('section') || el,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 0.7,
+              },
+            }
+          );
+        });
+      }
 
-      // Ambient color shift across sections (like "After dark, Cavita turns velvet")
       gsap.utils.toArray('[data-ambient]').forEach((section) => {
         const color = section.getAttribute('data-ambient');
         const secondary = section.getAttribute('data-ambient-secondary');
@@ -152,16 +160,27 @@ export function useScrollAnimations(rootRef) {
       });
     }, rootRef);
 
-    // Expose lenis scroll helper for smooth anchor navigation
+    const refreshTriggers = () => ScrollTrigger.refresh();
+    window.addEventListener('load', refreshTriggers);
+    document.fonts?.ready?.then(refreshTriggers);
+
     window.__lenisScrollTo = (target) => {
-      lenis.scrollTo(target, { offset: -72, duration: 1.1 });
+      if (lenis) {
+        lenis.scrollTo(target, { offset: -72, duration: 1.05 });
+      } else if (typeof target === 'number') {
+        window.scrollTo({ top: target, behavior: 'smooth' });
+      } else if (target && typeof target.scrollIntoView === 'function') {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     };
 
     return () => {
       delete window.__lenisScrollTo;
+      window.removeEventListener('load', refreshTriggers);
+      revealObserver.disconnect();
       ctx.revert();
-      gsap.ticker.remove(tick);
-      lenis.destroy();
+      if (tick) gsap.ticker.remove(tick);
+      if (lenis) lenis.destroy();
     };
   }, [rootRef]);
 }

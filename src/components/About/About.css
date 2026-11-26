@@ -5,6 +5,11 @@
   align-items: stretch;
 }
 
+.about-lead-card,
+.about-content {
+  min-width: 0;
+}
+
 .about-lead-card {
   position: relative;
   padding: 2rem;

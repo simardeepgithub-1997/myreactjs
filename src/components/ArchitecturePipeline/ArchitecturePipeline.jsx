@@ -9,11 +9,23 @@ gsap.registerPlugin(ScrollTrigger);
 const ArchitecturePipeline = () => {
   const [activeStage, setActiveStage] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [isCompact, setIsCompact] = useState(
+    typeof window !== 'undefined' ? window.innerWidth <= 900 : false
+  );
+  const [isVisible, setIsVisible] = useState(false);
+  const [userInteracted, setUserInteracted] = useState(false);
   const runwayRef = useRef(null);
 
   useEffect(() => {
+    const onResize = () => setIsCompact(window.innerWidth <= 900);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // Desktop: sticky scroll-runway progression
+  useEffect(() => {
     const el = runwayRef.current;
-    if (!el) return undefined;
+    if (!el || isCompact) return undefined;
 
     const trigger = ScrollTrigger.create({
       trigger: el,
@@ -30,12 +42,34 @@ const ArchitecturePipeline = () => {
     });
 
     return () => trigger.kill();
-  }, []);
+  }, [isCompact]);
+
+  // Mobile: step smoothly when visible, without any tall empty runway
+  useEffect(() => {
+    const el = runwayRef.current;
+    if (!el || !isCompact) return undefined;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { threshold: 0.25 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isCompact]);
+
+  useEffect(() => {
+    if (!isCompact || !isVisible || userInteracted) return undefined;
+    const timer = window.setInterval(() => {
+      setActiveStage((prev) => (prev + 1) % ARCHITECTURE_STAGES.length);
+    }, 3400);
+    return () => window.clearInterval(timer);
+  }, [isCompact, isVisible, userInteracted]);
 
   const handleSelectStage = (idx) => {
+    setUserInteracted(true);
     setActiveStage(idx);
     const el = runwayRef.current;
-    if (!el || window.innerWidth <= 900) return;
+    if (!el || isCompact) return;
 
     const rect = el.getBoundingClientRect();
     const runwayTop = window.scrollY + rect.top - window.innerHeight * 0.12;
@@ -51,10 +85,9 @@ const ArchitecturePipeline = () => {
   };
 
   const slotSize = 1 / ARCHITECTURE_STAGES.length;
-  const slotProgress = Math.min(
-    1,
-    Math.max(0, (scrollProgress - activeStage * slotSize) / slotSize)
-  );
+  const slotProgress = isCompact
+    ? 1
+    : Math.min(1, Math.max(0, (scrollProgress - activeStage * slotSize) / slotSize));
 
   return (
     <section
@@ -74,8 +107,9 @@ const ArchitecturePipeline = () => {
           </h2>
         </div>
         <p className="section-subtitle">
-          Scroll smoothly through 01 to 04—watched layers peel away in 3D while the next card
-          rises to the front.
+          {isCompact
+            ? 'Tap any layer 01–04 to inspect how products move from architecture to production.'
+            : 'Scroll smoothly through 01 to 04—watched layers peel away in 3D while the next card rises to the front.'}
         </p>
       </div>
 
@@ -101,10 +135,14 @@ const ArchitecturePipeline = () => {
                   const isActive = idx === activeStage;
                   const isPassed = offset < 0;
 
-                  // Passed cards peel up and fly out cleanly so the next card clearly rises into view
+                  const xStep = isCompact ? 10 : 28;
+                  const yStep = isCompact ? 12 : 34;
+                  const zStep = isCompact ? 32 : 70;
                   const transformStyle = isPassed
-                    ? 'translate3d(-130px, -170px, 140px) rotateX(18deg) rotateY(-22deg) rotateZ(-9deg) scale(0.92)'
-                    : `translate3d(${offset * 28}px, ${offset * 34}px, ${-offset * 70}px) rotateX(12deg) rotateY(-16deg) scale(${isActive ? 1.04 : Math.max(0.84, 1 - offset * 0.06)})`;
+                    ? isCompact
+                      ? 'translate3d(-40px, -90px, 80px) rotateX(12deg) rotateY(-12deg) rotateZ(-6deg) scale(0.92)'
+                      : 'translate3d(-130px, -170px, 140px) rotateX(18deg) rotateY(-22deg) rotateZ(-9deg) scale(0.92)'
+                    : `translate3d(${offset * xStep}px, ${offset * yStep}px, ${-offset * zStep}px) rotateX(${isCompact ? 8 : 12}deg) rotateY(${isCompact ? -10 : -16}deg) scale(${isActive ? 1.03 : Math.max(0.84, 1 - offset * 0.06)})`;
 
                   const opacityValue = isPassed
                     ? 0

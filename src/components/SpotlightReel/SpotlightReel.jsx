@@ -12,6 +12,10 @@ const SpotlightReel = () => {
   const [direction, setDirection] = useState('next');
   const [scrollProgress, setScrollProgress] = useState(0);
   const [autoPlay, setAutoPlay] = useState(false);
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== 'undefined' ? window.innerWidth <= 900 : false
+  );
+  const [isVisible, setIsVisible] = useState(false);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const runwayRef = useRef(null);
   const prevIndexRef = useRef(0);
@@ -24,8 +28,15 @@ const SpotlightReel = () => {
   };
 
   useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth <= 900);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // Desktop: sticky scroll-runway progression
+  useEffect(() => {
     const el = runwayRef.current;
-    if (!el) return undefined;
+    if (!el || isMobile) return undefined;
 
     const trigger = ScrollTrigger.create({
       trigger: el,
@@ -42,16 +53,30 @@ const SpotlightReel = () => {
     });
 
     return () => trigger.kill();
-  }, []);
+  }, [isMobile]);
+
+  // Mobile: track visibility so cards auto-cycle gently when in view without any tall empty runway
+  useEffect(() => {
+    const el = runwayRef.current;
+    if (!el || !isMobile) return undefined;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { threshold: 0.25 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isMobile]);
 
   useEffect(() => {
-    if (!autoPlay) return undefined;
+    const shouldAuto = autoPlay || (isMobile && isVisible);
+    if (!shouldAuto) return undefined;
     const timer = window.setInterval(() => {
       const next = (prevIndexRef.current + 1) % SPOTLIGHT_ITEMS.length;
       updateActive(next);
-    }, 4500);
+    }, 3800);
     return () => window.clearInterval(timer);
-  }, [autoPlay]);
+  }, [autoPlay, isMobile, isVisible]);
 
   const item = SPOTLIGHT_ITEMS[activeIndex];
   const circumference = 2 * Math.PI * 108;
@@ -61,7 +86,7 @@ const SpotlightReel = () => {
     setAutoPlay(false);
     updateActive(idx);
     const el = runwayRef.current;
-    if (!el || window.innerWidth <= 900) return;
+    if (!el || isMobile) return;
 
     const rect = el.getBoundingClientRect();
     const runwayTop = window.scrollY + rect.top - window.innerHeight * 0.12;
@@ -85,18 +110,17 @@ const SpotlightReel = () => {
   };
 
   const handleMouseMove = (event) => {
+    if (isMobile) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const x = ((event.clientX - rect.left) / rect.width - 0.5) * 10;
     const y = ((event.clientY - rect.top) / rect.height - 0.5) * -10;
     setTilt({ x, y });
   };
 
-  // Continuous progress within the active slot (0 -> 1)
   const slotSize = 1 / SPOTLIGHT_ITEMS.length;
-  const slotProgress = Math.min(
-    1,
-    Math.max(0, (scrollProgress - activeIndex * slotSize) / slotSize)
-  );
+  const slotProgress = isMobile
+    ? 1
+    : Math.min(1, Math.max(0, (scrollProgress - activeIndex * slotSize) / slotSize));
 
   return (
     <section
@@ -116,8 +140,9 @@ const SpotlightReel = () => {
           </h2>
         </div>
         <p className="section-subtitle">
-          Scroll smoothly through 01 to 05—each project holds in place while you read, then flips
-          cleanly to the next build.
+          {isMobile
+            ? 'Swipe or tap 01–05 to inspect each flagship full-stack and Web3 build.'
+            : 'Scroll smoothly through 01 to 05—each project holds in place while you read, then flips cleanly to the next build.'}
         </p>
       </div>
 
@@ -130,12 +155,10 @@ const SpotlightReel = () => {
               '--spot-glow': item.accentGlow,
             }}
           >
-            {/* Giant scroll-scrubbed watermark behind the spotlight stage */}
             <div className="spotlight-watermark" data-marquee-scrub="right" aria-hidden="true">
               {item.watermark} · {item.watermark}
             </div>
 
-            {/* Left: Editorial Numbered Index Selector with live scroll fill */}
             <div className="spotlight-nav" role="tablist" aria-label="Featured builds">
               {SPOTLIGHT_ITEMS.map((entry, idx) => {
                 const isActive = idx === activeIndex;
@@ -165,7 +188,6 @@ const SpotlightReel = () => {
               })}
             </div>
 
-            {/* Right: Persistent Frame + Smoothly Sweeping Ring + Animated Card Transition */}
             <div
               className="spotlight-showcase"
               onMouseMove={handleMouseMove}
@@ -174,11 +196,12 @@ const SpotlightReel = () => {
               <div
                 className="spotlight-card"
                 style={{
-                  transform: `perspective(1000px) rotateX(${tilt.y}deg) rotateY(${tilt.x}deg)`,
+                  transform: isMobile
+                    ? 'none'
+                    : `perspective(1000px) rotateX(${tilt.y}deg) rotateY(${tilt.x}deg)`,
                 }}
               >
                 <div className="spotlight-card-top">
-                  {/* Persistent SVG ring so stroke smoothly sweeps across transitions */}
                   <div className="spotlight-ring-box" aria-hidden="true">
                     <svg viewBox="0 0 240 240" className="spotlight-ring-svg">
                       <circle cx="120" cy="120" r="108" className="spotlight-ring-track" />

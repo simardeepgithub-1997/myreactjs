@@ -6,6 +6,7 @@
 
 .skill-cluster {
   position: relative;
+  min-width: 0;
   padding: 1.65rem;
   border-radius: 20px;
   background: var(--bg-card);
